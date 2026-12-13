@@ -294,7 +294,8 @@ func RegisterDashboardEndpoints(app *fiber.App, dataStore *store.DataStore, geoI
 	dashboard.Get("css/flags.css", func(c fiber.Ctx) error {
 		codeQuery := c.Query("c")
 		if codeQuery == "" {
-			return c.SendStatus(fiber.StatusNotFound)
+			c.Set(fiber.HeaderContentType, "text/css")
+			return c.SendString("")
 		}
 		countryCodeValues := strings.Split(codeQuery, ",")
 
@@ -350,7 +351,7 @@ func RegisterDashboardEndpoints(app *fiber.App, dataStore *store.DataStore, geoI
 			Version:         configuration.Version,
 			Fail2BanVersion: configuration.Fail2BanVersion,
 			BasePath:        basePathForTemplate,
-			CountryCodes:    template.URL("flags.css?c=" + strings.Join(countryCodes, ",")),
+			CountryCodes:    flagsStylesheetURL(countryCodes),
 			HasBanned:       len(banned) > 0,
 			Banned:          banned,
 			Authenticated:   isAuthenticated,
@@ -427,7 +428,7 @@ func RegisterDashboardEndpoints(app *fiber.App, dataStore *store.DataStore, geoI
 			Version:         configuration.Version,
 			Fail2BanVersion: configuration.Fail2BanVersion,
 			BasePath:        basePathForTemplate,
-			CountryCodes:    template.URL("flags.css?c=" + strings.Join(countryCodes, ",")),
+			CountryCodes:    flagsStylesheetURL(countryCodes),
 			HasBanned:       len(banned) > 0,
 			Banned:          banned,
 			Authenticated:   isAuthenticated,
@@ -777,4 +778,13 @@ func parseTemplates(funcMap template.FuncMap) (*template.Template, *template.Tem
 		return nil, nil, nil, err
 	}
 	return indexTemplate, detailTemplate, flagsTemplate, nil
+}
+
+// flagsStylesheetURL returns the flags stylesheet URL for the given country codes,
+// or an empty URL when there are none, so no stylesheet link is rendered.
+func flagsStylesheetURL(countryCodes []string) template.URL {
+	if len(countryCodes) == 0 {
+		return ""
+	}
+	return template.URL("flags.css?c=" + strings.Join(countryCodes, ","))
 }
