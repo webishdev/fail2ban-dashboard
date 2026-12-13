@@ -294,7 +294,8 @@ func RegisterDashboardEndpoints(app *fiber.App, dataStore *store.DataStore, geoI
 	dashboard.Get("css/flags.css", func(c fiber.Ctx) error {
 		codeQuery := c.Query("c")
 		if codeQuery == "" {
-			return c.SendStatus(fiber.StatusNotFound)
+			c.Set(fiber.HeaderContentType, "text/css")
+			return c.SendString("")
 		}
 		countryCodeValues := strings.Split(codeQuery, ",")
 
