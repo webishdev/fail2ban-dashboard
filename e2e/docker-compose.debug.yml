@@ -5,7 +5,7 @@ services:
       - f2b-run:/var/run/fail2ban
 
   dashboard:
-    image: golang:1.26-bookworm
+    image: golang:1.27.4-bookworm
     working_dir: /workspace
     environment:
       F2BD_ADDRESS: ":3000"
