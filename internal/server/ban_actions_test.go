@@ -507,3 +507,36 @@ func TestBanAllActionRequiresCSRFToken(t *testing.T) {
 		t.Error("Expected no ban without CSRF token")
 	}
 }
+
+func TestFlagsStylesheetWithoutCountryCodes(t *testing.T) {
+	app := createBanTestApp(t, &mockClient{jailNames: []string{"sshd"}}, &config.Configuration{})
+
+	for _, target := range []string{"/css/flags.css?c=", "/css/flags.css"} {
+		t.Run(target, func(t *testing.T) {
+			resp, err := app.Test(httptest.NewRequest(fiber.MethodGet, target, nil))
+			if err != nil {
+				t.Fatalf("Failed to request %s: %v", target, err)
+			}
+			defer func() { _ = resp.Body.Close() }()
+
+			if resp.StatusCode != fiber.StatusOK {
+				t.Errorf("Expected status 200, got %d", resp.StatusCode)
+			}
+			if contentType := resp.Header.Get(fiber.HeaderContentType); contentType != "text/css" {
+				t.Errorf("Expected content type text/css, got %s", contentType)
+			}
+		})
+	}
+
+	for _, target := range []string{"/", "/jail/sshd"} {
+		t.Run("no flags link on "+target, func(t *testing.T) {
+			body, _ := getPage(t, app, target)
+			if !strings.Contains(body, "css/main.css") {
+				t.Fatalf("Expected rendered page with stylesheets on %s", target)
+			}
+			if strings.Contains(body, "flags.css") {
+				t.Errorf("Did not expect flags stylesheet link on %s without country codes", target)
+			}
+		})
+	}
+}
