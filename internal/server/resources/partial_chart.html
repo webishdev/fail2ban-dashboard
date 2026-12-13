@@ -10,19 +10,52 @@
             <input type="radio" name="{{ $chart.ID }}-range" class="tab" aria-label="{{ .Title }}" data-range="{{ .Key }}" {{ if .Checked }}checked{{ end }} />
             <div class="tab-content pt-4">
                 <div class="mb-3 text-sm text-base-content/60"><span class="font-semibold tabular-nums text-base-content">{{ .Total }}</span> bans in total, at most <span class="tabular-nums">{{ .Max }}</span> per {{ if eq .Key "year" }}month{{ else }}day{{ end }}</div>
-                <svg viewBox="0 0 {{ $chart.Width }} {{ $chart.Height }}" preserveAspectRatio="none" class="block h-40 w-full border-b border-base-300 text-primary" role="img" aria-label="Bans per {{ if eq .Key "year" }}month{{ else }}day{{ end }}">
-                    {{ range .Bars }}
-                    <g>
-                        <title>{{ .Label }}: {{ .Count }}</title>
-                        <rect x="{{ .X }}" y="{{ .Y }}" width="{{ .W }}" height="{{ .H }}" fill="currentColor" />
-                        <rect x="{{ .X }}" y="0" width="{{ .W }}" height="{{ $chart.Height }}" fill="transparent" />
-                    </g>
-                    {{ end }}
-                </svg>
-                <div class="mt-1 grid text-center text-xs tabular-nums text-base-content/60" style="grid-template-columns: repeat({{ len .Bars }}, minmax(0, 1fr))">
-                    {{ range .Bars }}
-                    <span class="overflow-visible whitespace-nowrap {{ if .MinorLabel }}invisible sm:visible{{ end }}">{{ if .ShowLabel }}{{ .Label }}{{ end }}</span>
-                    {{ end }}
+                <div class="grid gap-x-2" style="grid-template-columns: auto minmax(0, 1fr)">
+                    <div class="relative h-40 text-right text-xs leading-none tabular-nums text-base-content/60" aria-hidden="true">
+                        <span class="invisible">{{ .ScaleLabel }}</span>
+                        {{ range .Ticks }}
+                        <span class="absolute right-0 translate-y-1/2" style="bottom: {{ .Percent }}%">{{ .Label }}</span>
+                        {{ end }}
+                    </div>
+                    <div class="relative">
+                        <svg viewBox="0 0 {{ $chart.Width }} {{ $chart.Height }}" preserveAspectRatio="none" class="block h-40 w-full overflow-visible border-b border-base-300 text-primary" role="img" aria-label="Bans per {{ if eq .Key "year" }}month{{ else }}day{{ end }}, scale up to {{ .ScaleMax }}">
+                            <g class="text-base-content/25" aria-hidden="true">
+                                {{ range .Ticks }}{{ if .Value }}
+                                <line x1="0" y1="{{ .Y }}" x2="{{ $chart.Width }}" y2="{{ .Y }}" stroke="currentColor" stroke-width="1" stroke-dasharray="2 4" vector-effect="non-scaling-stroke" />
+                                {{ end }}{{ end }}
+                            </g>
+                            {{ range .Bars }}
+                            <g>
+                                <title>{{ .Label }}: {{ .Count }}</title>
+                                <rect x="{{ .X }}" y="{{ .Y }}" width="{{ .W }}" height="{{ .H }}" fill="currentColor" />
+                                <rect x="{{ .X }}" y="0" width="{{ .W }}" height="{{ $chart.Height }}" fill="transparent" />
+                            </g>
+                            {{ end }}
+                        </svg>
+                        <div class="pointer-events-none absolute inset-0 grid text-[10px] leading-none tabular-nums" style="grid-template-columns: repeat({{ len .Bars }}, minmax(0, 1fr))" aria-hidden="true">
+                            {{ range .Bars }}
+                            <div class="relative">
+                                {{ if .Value }}
+                                {{ if .ValueInside }}
+                                <div class="absolute inset-x-0 bottom-0 flex items-center justify-center text-primary-content" style="height: {{ .Percent }}%">
+                                    <span class="rotate-180 whitespace-nowrap [writing-mode:vertical-rl]">{{ .Value }}</span>
+                                </div>
+                                {{ else }}
+                                <div class="absolute inset-x-0 mb-1 flex justify-center text-base-content/70" style="bottom: {{ .Percent }}%">
+                                    <span class="rotate-180 whitespace-nowrap [writing-mode:vertical-rl]">{{ .Value }}</span>
+                                </div>
+                                {{ end }}
+                                {{ end }}
+                            </div>
+                            {{ end }}
+                        </div>
+                    </div>
+                    <div></div>
+                    <div class="mt-1 grid text-center text-xs tabular-nums text-base-content/60" style="grid-template-columns: repeat({{ len .Bars }}, minmax(0, 1fr))">
+                        {{ range .Bars }}
+                        <span class="overflow-visible whitespace-nowrap {{ if .MinorLabel }}invisible sm:visible{{ end }}">{{ if .ShowLabel }}{{ .Label }}{{ end }}</span>
+                        {{ end }}
+                    </div>
                 </div>
             </div>
             {{ end }}
