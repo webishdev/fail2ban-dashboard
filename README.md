@@ -64,6 +64,17 @@ If the dashboard should be used with another version, please switch off the vers
 |--------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------|
 | ![Screenshot of fail2ban-dashboard overview dark](docs/content/images/overview_dark.png "Screenshot of fail2ban-dashboard overview dark") | ![Screenshot of fail2ban-dashboard detail view dark](docs/content/images/detail_dark.png "Screenshot of fail2ban-dashboard detail view dark") |
 
+### Ban tracking
+
+<details>
+<summary>Ban tracking</summary>
+
+| Overview | Detail |
+|----------|--------|
+| ![Screenshot of fail2ban-dashboard ban tracking overview](docs/content/images/tracked_bans_light.png "Screenshot of fail2ban-dashboard ban tracking overview") | ![Screenshot of fail2ban-dashboard ban tracking detail view](docs/content/images/detail_tracked_bans_light.png "Screenshot of fail2ban-dashboard ban tracking detail view") |
+
+</details>
+
 ### OAuth2
 
 <details>
@@ -264,14 +275,18 @@ active during a refresh are recorded, so bans shorter than `--refresh-seconds` m
 When running in Docker, the database is stored in the working directory `/f2b-dashboard-data` by default, so mount a volume
 there to keep the history between container restarts.
 
+| Overview | Detail |
+|----------|--------|
+| ![Screenshot of fail2ban-dashboard ban tracking overview](docs/content/images/tracked_bans_light.png "Screenshot of fail2ban-dashboard ban tracking overview") | ![Screenshot of fail2ban-dashboard ban tracking detail view](docs/content/images/detail_tracked_bans_light.png "Screenshot of fail2ban-dashboard ban tracking detail view") |
+
 ### Configuration file
 
 It is also possible to configure `fail2ban-dashboard` using a config file.
 Supported config file formats are the ones supported by the [viper](https://github.com/spf13/viper#reading-config-files)
 library.
 
-The config file can be located at the current working directory, the user home directory `~/.config/fail2ban-dashboard/`
-or `/etc/fail2ban-dashboard/`.
+The config file is searched in this order: the current working directory, `/etc/fail2ban-dashboard/` and the user home
+directory `~/.config/fail2ban-dashboard/`. The first file found is used.
 When running in Docker, the working directory is `/f2b-dashboard-data`, so a config file can be placed on the mounted volume.
 
 For example, for a TOML file located at `/etc/fail2ban-dashboard/config.toml` to change the address should look like:

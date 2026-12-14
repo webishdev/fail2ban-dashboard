@@ -363,13 +363,18 @@ Available Commands:
   ghcr.io/webishdev/fail2ban-dashboard:latest</code></pre>
         <p class="note">The history starts when tracking is enabled. Only bans that are active during a refresh are recorded, so bans shorter than <code>--refresh-seconds</code> may be missed. In the container the working directory is <code>/f2b-dashboard-data</code>, so the database is stored there by default. Without a volume the history is lost when the container is recreated.</p>
 
+        <figure class="doc-shot">
+          <img src="assets/screenshots/tracked_bans_light.png" alt="Bans chart on the overview page showing the number of bans per day for the last week" loading="lazy">
+        </figure>
+
         <h2 id="config-file">Config file</h2>
-        <p>Any format supported by <a href="https://github.com/spf13/viper#reading-config-files">viper</a> works (TOML, YAML, JSON, …). The file is looked up in:</p>
+        <p>Any format supported by <a href="https://github.com/spf13/viper#reading-config-files">viper</a> works (TOML, YAML, JSON, …). The file is looked up in this order:</p>
         <ul>
           <li>the current working directory</li>
-          <li><code>~/.config/fail2ban-dashboard/</code></li>
           <li><code>/etc/fail2ban-dashboard/</code></li>
+          <li><code>~/.config/fail2ban-dashboard/</code></li>
         </ul>
+        <p>The first file found is used.</p>
         <p>Keys match the flag names. For example <code>/etc/fail2ban-dashboard/config.toml</code>:</p>
 <pre><code>address   = "127.0.0.1:4000"
 socket    = "/var/run/fail2ban/fail2ban.sock"
